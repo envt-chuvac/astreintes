@@ -21,7 +21,8 @@ Les données passent par la session Grist de l'utilisateur : les règles d'accè
 ## Fonctionnement dans Grist
 
 La table `Templates` définit les onglets. Si `component_url` est renseignée, le chargeur importe le module ;
-s'il est indisponible, ou si la colonne est vide, il exécute `component_code`.
+si la colonne est vide, il exécute `component_code`. Si le module est indisponible ou refusé, il exécute aussi
+`component_code`, en affichant un bandeau « version de secours ».
 Seules les URL commençant par `https://envt-chuvac.github.io/astreintes/` sont acceptées.
 
 | Environnement | URL (`planning.js`, `suivi.js` ou `consultation.js`) |
@@ -31,11 +32,23 @@ Seules les URL commençant par `https://envt-chuvac.github.io/astreintes/` sont 
 
 `v1.0.0` ne contient que `consultation.js`.
 
+## Contrôle d'intégrité
+
+`Templates.component_integrity` contient l'empreinte SHA-384 du fichier attendu. Le chargeur refuse un module dont
+l'empreinte diffère, est absente ou mal écrite. Seules les URL `/dev/` en sont dispensées. L'empreinte de référence
+reste dans Grist : ne pas la lire depuis ce dépôt au moment de l'exécution. Pour contrôler un fichier en ligne :
+
+```bash
+curl -s https://envt-chuvac.github.io/astreintes/v1.1.1/suivi.js | openssl dgst -sha384 -binary | openssl base64 -A
+```
+
 ## Publier une version
 
 1. Modifier `src/`, pousser sur `main`, tester avec l'URL `dev`.
 2. Augmenter `version` dans `package.json`, lancer `npm run release`, commiter `site/vX.Y.Z/`.
-3. Mettre la nouvelle URL dans `Templates.component_url`. Retour arrière : remettre l'ancienne.
+   La commande affiche l'empreinte de chaque module.
+3. Mettre à jour ensemble `Templates.component_url` et `Templates.component_integrity`.
+   Retour arrière : remettre les deux anciennes valeurs.
 
 ## Première mise en place
 

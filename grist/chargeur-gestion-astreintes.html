@@ -3,11 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grist Dynamic Dashboard - v3.6 Modules GitHub Pages</title>
+    <title>Grist Dynamic Dashboard - v3.7 Modules GitHub Pages</title>
     <script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
-    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-    <script src="https://unpkg.com/@babel/standalone@7.29.7/babel.min.js"></script>
+    <script src="https://unpkg.com/react@18.3.1/umd/react.development.js"
+            integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"
+            integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.29.7/babel.min.js"
+            integrity="sha384-ezQ6HS3FLspd9te19o2McUV6FAK091+GG7KO54f/R8DKgCDi7fULhapNrd5LY+vG" crossorigin="anonymous"></script>
     <style>
         * {
             margin: 0;
@@ -148,6 +151,20 @@
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
+        }
+        
+        .bandeau-secours {
+            background: #fef3c7;
+            color: #92400e;
+            border-bottom: 2px solid #f59e0b;
+            padding: 0.625rem 1rem;
+            text-align: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .bandeau-secours[hidden] {
+            display: none;
         }
         
         .error-container {
@@ -355,6 +372,8 @@
         </nav>
     </header>
     
+    <div class="bandeau-secours" id="bandeau-secours" role="alert" hidden></div>
+    
     <main class="main" id="main-content">
         <div class="loading" id="loading">
             <div class="spinner"></div>
@@ -373,6 +392,7 @@
                 this.moduleBaseUrl = 'https://envt-chuvac.github.io/astreintes/';
                 this.moduleTimeout = 10000;   // au-delà, repli sur component_code
                 this.unmountModule = null;    // démontage du module affiché
+                this.moduleCache = new Map();
                 this.renderToken = 0;         // ignore les chargements devenus obsolètes
                 this.setupResponsiveNavigation();
             }
@@ -664,7 +684,8 @@
                     name: template.template_name,
                     type: template.component_type || 'functional',
                     code: template.component_code,
-                    url: (template.component_url || '').trim()
+                    url: (template.component_url || '').trim(),
+                    integrity: (template.component_integrity || '').trim()
                 };
 
                 // Validation du code
@@ -684,17 +705,20 @@
                     render: async (container) => {
                         const token = ++this.renderToken;
                         this.clearModule();
+                        this.showFallbackBanner(null);
 
                         if (componentData.url) {
                             try {
-                                await this.renderModule(container, componentData.url, componentData.id, token);
+                                await this.renderModule(container, componentData, token);
                                 return;
                             } catch (error) {
                                 if (token !== this.renderToken) return;
                                 if (!cleanCode) {
-                                    this.showComponentError(container, error, componentData.id);
+                                    console.error(`❌ Module ${componentData.id} indisponible :`, error);
+                                    this.showError('Module indisponible', "Rechargez la page. Si le problème persiste, prévenez l'administrateur.");
                                     return;
                                 }
+                                this.showFallbackBanner(componentData.name);
                                 console.warn(`⚠️ Module ${componentData.id} indisponible, repli sur component_code :`, error);
                             }
                         }
@@ -721,8 +745,52 @@
                 return href;
             }
 
+            // Bandeau affiché quand component_code remplace un module indisponible
+            showFallbackBanner(name) {
+                const banner = document.getElementById('bandeau-secours');
+                banner.hidden = !name;
+                banner.textContent = name
+                    ? `⚠️ ${name} : version de secours affichée. Évitez les saisies et prévenez l'administrateur.`
+                    : '';
+            }
+
+            // Télécharge le module en vérifiant son empreinte (colonne Templates.component_integrity).
+            // Seules les URL de test (/dev/), dont le contenu change, en sont dispensées.
+            async fetchModule(href, integrity) {
+                const isDev = href.startsWith(this.moduleBaseUrl + 'dev/');
+                // Contrôle du format indispensable : fetch() ignore une empreinte mal écrite
+                const isValid = /^sha(256|384|512)-[A-Za-z0-9+/]+={0,2}$/.test(integrity);
+                if (integrity ? !isValid : !isDev) {
+                    throw new Error(`Empreinte absente ou mal écrite pour ${href}`);
+                }
+
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), this.moduleTimeout);
+                let source;
+                try {
+                    const response = await fetch(href, {
+                        signal: controller.signal,
+                        ...(integrity ? { integrity } : {})
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    source = await response.arrayBuffer();
+                } catch (error) {
+                    throw new Error(`Téléchargement refusé (fichier inaccessible, délai dépassé ou empreinte différente) : ${error.message}`);
+                } finally {
+                    clearTimeout(timer);
+                }
+
+                // On exécute exactement les octets vérifiés
+                const blobUrl = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+                try {
+                    return await import(blobUrl);
+                } finally {
+                    URL.revokeObjectURL(blobUrl);
+                }
+            }
+
             // Charge un module compilé exposant mount(container, { gristAPI })
-            async renderModule(container, url, componentId, token) {
+            async renderModule(container, { id: componentId, url, integrity }, token) {
                 const href = this.checkModuleUrl(url);
 
                 container.innerHTML = '';
@@ -732,16 +800,10 @@
                 moduleContainer.textContent = 'Chargement...';
                 container.appendChild(moduleContainer);
 
-                let timer;
-                const timeout = new Promise((_, reject) => {
-                    timer = setTimeout(() => reject(new Error('Délai de chargement dépassé')), this.moduleTimeout);
-                });
-                let module;
-                try {
-                    module = await Promise.race([import(href), timeout]);
-                } finally {
-                    clearTimeout(timer);
-                }
+                // Un module déjà vérifié n'est pas retéléchargé à chaque changement d'onglet
+                const key = `${href} ${integrity}`;
+                const module = this.moduleCache.get(key) || await this.fetchModule(href, integrity);
+                this.moduleCache.set(key, module);
 
                 if (token !== this.renderToken) return;   // l'utilisateur a changé d'onglet
                 if (typeof module.mount !== 'function') {
@@ -750,7 +812,7 @@
 
                 moduleContainer.textContent = '';
                 this.unmountModule = module.mount(moduleContainer, { gristAPI: this.gristAPI });
-                console.log(`🌐 Module ${componentId} v${module.version || '?'} chargé depuis ${href}`);
+                console.log(`🌐 Module ${componentId} v${module.version || '?'} chargé depuis ${href} (empreinte ${integrity ? 'vérifiée' : 'non contrôlée'})`);
             }
 
             sanitizeCode(code) {
