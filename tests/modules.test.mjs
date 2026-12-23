@@ -49,3 +49,22 @@ for (const [nom, titre, attendues] of cas) {
     assert.equal(conteneur.innerHTML, '');
   });
 }
+
+test('suivi : la confirmation affiche le service en gras, sans balise en clair', async () => {
+  const { mount } = await import('../site/dev/suivi.js');
+  const moisPasse = Date.UTC(maintenant.getFullYear(), maintenant.getMonth() - 1, 15, 12) / 1000;
+  const donnees = { ...tables, Astreintes: [{ ...tables.Astreintes[0], Date: moisPasse }] };
+  const conteneur = document.getElementById('c');
+  const demonter = mount(conteneur, { gristAPI: { getData: async (t) => donnees[t] } });
+  const cliquer = async (texte) => {
+    [...conteneur.querySelectorAll('button')].find((b) => b.textContent.includes(texte)).click();
+    await attendre(50);
+  };
+  await attendre(100);
+  await cliquer('←');
+  await cliquer('Valider le mois');
+  assert.match(conteneur.textContent, /validation des astreintes de Service A du mois de /);
+  assert.doesNotMatch(conteneur.textContent, /<strong>/);
+  assert.ok([...conteneur.querySelectorAll('strong')].some((e) => e.textContent === 'Service A'));
+  demonter();
+});

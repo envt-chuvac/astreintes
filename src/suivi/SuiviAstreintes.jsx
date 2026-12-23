@@ -324,7 +324,7 @@ export const SuiviAstreintes = ({ gristAPI }) => {
           <div style={{ background: 'white', borderRadius: '12px', maxWidth: '380px', width: '90%', overflow: 'hidden' }}>
             <div style={{ background: '#059669', color: 'white', padding: '20px', textAlign: 'center' }}><div style={{ fontSize: '40px', marginBottom: '8px' }}>✓</div><h4 style={{ margin: 0 }}>Validation des astreintes</h4></div>
             <div style={{ padding: '24px', textAlign: 'center' }}>
-              <p style={{ margin: '0 0 16px 0', color: '#374151', lineHeight: 1.5 }}>Confirmer la validation des astreintes{selectedServiceClinique !== 'tous' ? ` de <strong>${selectedServiceClinique}</strong>` : ''} du mois de <strong>{new Date(monthToValidate.year, monthToValidate.month).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</strong> ?</p>
+              <p style={{ margin: '0 0 16px 0', color: '#374151', lineHeight: 1.5 }}>Confirmer la validation des astreintes{selectedServiceClinique !== 'tous' && <> de <strong>{selectedServiceClinique}</strong></>} du mois de <strong>{new Date(monthToValidate.year, monthToValidate.month).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</strong> ?</p>
               <p style={{ margin: 0, color: '#6b7280', fontSize: '13px' }}>Cette action est irréversible.</p>
             </div>
             <div style={{ background: '#f9fafb', padding: '16px 24px', display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>

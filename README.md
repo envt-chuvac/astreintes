@@ -27,7 +27,7 @@ Seules les URL commençant par `https://envt-chuvac.github.io/astreintes/` sont 
 | Environnement | URL (`planning.js`, `suivi.js` ou `consultation.js`) |
 |---|---|
 | Test (dernier état de `main`) | `https://envt-chuvac.github.io/astreintes/dev/planning.js` |
-| Version figée | `https://envt-chuvac.github.io/astreintes/v1.1.0/planning.js` |
+| Version figée | `https://envt-chuvac.github.io/astreintes/v1.1.1/planning.js` |
 
 `v1.0.0` ne contient que `consultation.js`.
 
