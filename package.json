@@ -1,0 +1,14 @@
+{
+  "name": "astreintes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Widgets Grist de gestion des astreintes - ENVT CHUVAC",
+  "scripts": {
+    "build": "node scripts/build.mjs dev",
+    "release": "node scripts/build.mjs release",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": { "react": "18.3.1", "react-dom": "18.3.1" },
+  "devDependencies": { "esbuild": "0.28.2", "jsdom": "^26.0.0" }
+}
