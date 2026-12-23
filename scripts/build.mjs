@@ -13,7 +13,11 @@ if (mode === 'release' && existsSync(dossier)) {
 }
 
 await build({
-  entryPoints: { consultation: 'src/consultation/index.jsx' },
+  entryPoints: {
+    planning: 'src/planning/index.jsx',
+    suivi: 'src/suivi/index.jsx',
+    consultation: 'src/consultation/index.jsx',
+  },
   outdir: dossier,
   bundle: true,
   format: 'esm',

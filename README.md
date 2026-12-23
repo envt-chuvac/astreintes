@@ -5,6 +5,8 @@ GitHub Pages. Le dépôt est public : n'y déposer ni donnée, ni nom de personn
 
 | Dossier | Rôle |
 |---|---|
+| `src/planning/` | Composant « Planning des astreintes » |
+| `src/suivi/` | Composant « Suivi des astreintes » |
 | `src/consultation/` | Composant « Consultation des astreintes » |
 | `src/commun/` | Montage React commun à tous les modules |
 | `grist/` | Code HTML du chargeur, à coller dans le Custom widget builder |
@@ -22,10 +24,12 @@ La table `Templates` définit les onglets. Si `component_url` est renseignée, l
 s'il est indisponible, ou si la colonne est vide, il exécute `component_code`.
 Seules les URL commençant par `https://envt-chuvac.github.io/astreintes/` sont acceptées.
 
-| Environnement | URL |
+| Environnement | URL (`planning.js`, `suivi.js` ou `consultation.js`) |
 |---|---|
-| Test (dernier état de `main`) | `https://envt-chuvac.github.io/astreintes/dev/consultation.js` |
-| Production | `https://envt-chuvac.github.io/astreintes/v1.0.0/consultation.js` |
+| Test (dernier état de `main`) | `https://envt-chuvac.github.io/astreintes/dev/planning.js` |
+| Version figée | `https://envt-chuvac.github.io/astreintes/v1.1.0/planning.js` |
+
+`v1.0.0` ne contient que `consultation.js`.
 
 ## Publier une version
 
