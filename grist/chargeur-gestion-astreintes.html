@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grist Dynamic Dashboard - v3.7 Modules GitHub Pages</title>
+    <title>Grist Dynamic Dashboard - v3.8 Modules GitHub Pages</title>
     <script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
     <script src="https://unpkg.com/react@18.3.1/umd/react.development.js"
             integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
@@ -705,7 +705,7 @@
                     render: async (container) => {
                         const token = ++this.renderToken;
                         this.clearModule();
-                        this.showFallbackBanner(null);
+                        this.showFallbackBanner(null, null);
 
                         if (componentData.url) {
                             try {
@@ -715,10 +715,10 @@
                                 if (token !== this.renderToken) return;
                                 if (!cleanCode) {
                                     console.error(`❌ Module ${componentData.id} indisponible :`, error);
-                                    this.showError('Module indisponible', "Rechargez la page. Si le problème persiste, prévenez l'administrateur.");
+                                    this.showError('Module indisponible', `Cause : ${this.describeModuleError(error)}. Rechargez la page. Si le problème persiste, prévenez l'administrateur.`);
                                     return;
                                 }
-                                this.showFallbackBanner(componentData.name);
+                                this.showFallbackBanner(componentData.name, this.describeModuleError(error));
                                 console.warn(`⚠️ Module ${componentData.id} indisponible, repli sur component_code :`, error);
                             }
                         }
@@ -736,21 +736,30 @@
                 }
             }
 
+            // Erreur portant une cause lisible par l'utilisateur
+            moduleError(cause, detail) {
+                return Object.assign(new Error(`${cause} - ${detail}`), { moduleCause: cause });
+            }
+
+            describeModuleError(error) {
+                return error.moduleCause || "erreur d'exécution du module";
+            }
+
             // Seuls les modules de notre site GitHub Pages sont acceptés
             checkModuleUrl(url) {
-                const href = new URL(url).href;   // normalise aussi les « .. »
+                const href = URL.canParse(url) ? new URL(url).href : '';   // normalise aussi les « .. »
                 if (!href.startsWith(this.moduleBaseUrl)) {
-                    throw new Error(`URL de module non autorisée : ${href}`);
+                    throw this.moduleError('adresse du module non autorisée', url);
                 }
                 return href;
             }
 
             // Bandeau affiché quand component_code remplace un module indisponible
-            showFallbackBanner(name) {
+            showFallbackBanner(name, cause) {
                 const banner = document.getElementById('bandeau-secours');
                 banner.hidden = !name;
                 banner.textContent = name
-                    ? `⚠️ ${name} : version de secours affichée. Évitez les saisies et prévenez l'administrateur.`
+                    ? `⚠️ ${name} : version de secours affichée. Cause : ${cause}. Évitez les saisies et prévenez l'administrateur.`
                     : '';
             }
 
@@ -758,26 +767,36 @@
             // Seules les URL de test (/dev/), dont le contenu change, en sont dispensées.
             async fetchModule(href, integrity) {
                 const isDev = href.startsWith(this.moduleBaseUrl + 'dev/');
-                // Contrôle du format indispensable : fetch() ignore une empreinte mal écrite
-                const isValid = /^sha(256|384|512)-[A-Za-z0-9+/]+={0,2}$/.test(integrity);
-                if (integrity ? !isValid : !isDev) {
-                    throw new Error(`Empreinte absente ou mal écrite pour ${href}`);
+                const format = /^sha(256|384|512)-[A-Za-z0-9+/]+={0,2}$/.exec(integrity);
+                if (integrity ? !format : !isDev) {
+                    throw this.moduleError('empreinte de contrôle absente ou mal écrite dans Grist', href);
                 }
 
                 const controller = new AbortController();
                 const timer = setTimeout(() => controller.abort(), this.moduleTimeout);
-                let source;
+                let response, source;
                 try {
-                    const response = await fetch(href, {
-                        signal: controller.signal,
-                        ...(integrity ? { integrity } : {})
-                    });
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    response = await fetch(href, { signal: controller.signal });
                     source = await response.arrayBuffer();
                 } catch (error) {
-                    throw new Error(`Téléchargement refusé (fichier inaccessible, délai dépassé ou empreinte différente) : ${error.message}`);
+                    throw this.moduleError('fichier source inaccessible (réseau ou délai dépassé)', `${href} : ${error.message}`);
                 } finally {
                     clearTimeout(timer);
+                }
+                if (response.status === 404) {
+                    throw this.moduleError('fichier source non trouvé', href);
+                }
+                if (!response.ok) {
+                    throw this.moduleError(`fichier source inaccessible (erreur ${response.status})`, href);
+                }
+
+                // Empreinte calculée ici : avec fetch({ integrity }), le navigateur ne distingue pas les causes
+                if (integrity) {
+                    const digest = new Uint8Array(await crypto.subtle.digest(`SHA-${format[1]}`, source));
+                    const actual = `sha${format[1]}-${btoa(String.fromCharCode(...digest))}`;
+                    if (actual !== integrity) {
+                        throw this.moduleError("fichier source corrompu ou différent de l'empreinte attendue", `${href} : attendue ${integrity}, calculée ${actual}`);
+                    }
                 }
 
                 // On exécute exactement les octets vérifiés
@@ -807,7 +826,7 @@
 
                 if (token !== this.renderToken) return;   // l'utilisateur a changé d'onglet
                 if (typeof module.mount !== 'function') {
-                    throw new Error('Le module ne fournit pas de fonction mount()');
+                    throw this.moduleError('fichier source invalide', 'pas de fonction mount()');
                 }
 
                 moduleContainer.textContent = '';

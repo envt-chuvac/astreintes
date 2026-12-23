@@ -22,7 +22,8 @@ Les données passent par la session Grist de l'utilisateur : les règles d'accè
 
 La table `Templates` définit les onglets. Si `component_url` est renseignée, le chargeur importe le module ;
 si la colonne est vide, il exécute `component_code`. Si le module est indisponible ou refusé, il exécute aussi
-`component_code`, en affichant un bandeau « version de secours ».
+`component_code`, en affichant un bandeau « version de secours »
+avec la cause : fichier non trouvé, inaccessible, corrompu, empreinte absente ou adresse non autorisée.
 Seules les URL commençant par `https://envt-chuvac.github.io/astreintes/` sont acceptées.
 
 | Environnement | URL (`planning.js`, `suivi.js` ou `consultation.js`) |
