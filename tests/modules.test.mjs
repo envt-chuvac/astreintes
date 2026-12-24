@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<div id="c"></div>');
@@ -14,20 +16,24 @@ const tables = {
   Astreintes: [{ id: 1, Date: le15, Type: '🌙 Nuit', TypeAstreinte: 1, Clinicien: 1, Rem_Clinicien: 1, ServiceClinique: 'Service A' }],
   TypesAstreintes: [{ id: 1, TypeAstreinte: 'Chirurgie', ServiceClinique: 1, Cliniciens: ['L', 1] }],
   Personnels: [{ id: 1, Clinicien: 'Clinicien Test', ServiceClinique: 1 }],
-  Utilisateurs: [{ id: 1, Responsable: true, ServiceClinique: ['L', 'Service A'] }],
+  Utilisateurs: [{ id: 1, Responsable: true, Gestionnaire: true, ServiceClinique: ['L', 'Service A'] }],
   ServicesCliniques: [{ id: 1, NomService: 'Service A', Samedi: 'Fermé' }],
   JoursSemaine: [],
   JoursFeries: [],
+  Gestionnaires: [],
+  Astreintes_Etats: [],
 };
 const communes = ['Astreintes', 'Personnels', 'ServicesCliniques', 'TypesAstreintes', 'Utilisateurs'];
 
 const cas = [
+  ['paiement', /paiement/i, ['Astreintes', 'Gestionnaires', 'Utilisateurs'], /Aujourd'hui/],
+  ['edition', /paiement/i, ['Astreintes_Etats', 'Utilisateurs'], /Aujourd'hui/],
   ['consultation', /Consultation des astreintes/, communes],
   ['suivi', /Suivi des astreintes/, communes],
   ['planning', /Planning des astreintes/, [...communes, 'JoursFeries', 'JoursSemaine']],
 ];
 
-for (const [nom, titre, attendues] of cas) {
+for (const [nom, titre, attendues, contenu = /🌙 Chirurgie/] of cas) {
   test(`${nom} : s'affiche, lit les tables attendues, n'écrit rien, se démonte`, async () => {
     const { mount, version } = await import(`../site/dev/${nom}.js`);
     const lues = [];
@@ -43,7 +49,7 @@ for (const [nom, titre, attendues] of cas) {
     assert.match(version, /^\d+\.\d+\.\d+/);
     assert.deepEqual(lues.sort(), [...attendues].sort());
     assert.match(conteneur.textContent, titre);
-    assert.match(conteneur.textContent, /🌙 Chirurgie/);
+    assert.match(conteneur.textContent, contenu);
     demonter();
     await attendre(20);
     assert.equal(conteneur.innerHTML, '');
@@ -67,4 +73,11 @@ test('suivi : la confirmation affiche le service en gras, sans balise en clair',
   assert.doesNotMatch(conteneur.textContent, /<strong>/);
   assert.ok([...conteneur.querySelectorAll('strong')].some((e) => e.textContent === 'Service A'));
   demonter();
+});
+
+test('moteur PDF : le fichier publié correspond à l\'empreinte inscrite dans le module', () => {
+  const { fichier, integrity, commit } = JSON.parse(readFileSync('src/publipostage/moteur.json', 'utf8'));
+  const code = readFileSync(`site/${fichier}`);
+  assert.equal(`sha384-${createHash('sha384').update(code).digest('base64')}`, integrity);
+  assert.ok(code.includes(commit));
 });

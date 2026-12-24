@@ -18,6 +18,8 @@ await build({
     planning: 'src/planning/index.jsx',
     suivi: 'src/suivi/index.jsx',
     consultation: 'src/consultation/index.jsx',
+    paiement: 'src/paiement/index.jsx',
+    edition: 'src/edition/index.jsx',
   },
   outdir: dossier,
   bundle: true,
@@ -35,7 +37,7 @@ await build({
 console.log(`Modules générés dans ${dossier}/`);
 
 if (mode === 'release') {
-  console.log('\nÀ reporter dans Templates.component_integrity :');
+  console.log('\nÀ reporter dans component_integrity (Templates, ou Templates_2 pour paiement et edition) :');
   for (const fichier of readdirSync(dossier)) {
     const empreinte = createHash('sha384').update(readFileSync(`${dossier}/${fichier}`)).digest('base64');
     console.log(`${fichier}  sha384-${empreinte}`);
