@@ -68,6 +68,20 @@ Le dossier `site/publipostage/` est sous licence GNU GPL v3 (Copyright (C) 2026 
 
 Ne modifier que `grist/chargeur-gestion-astreintes.html`, puis lancer `npm run chargeurs` : le chargeur du paiement en est déduit.
 
+## Table unique « Composants » (chargeurs v4, en préparation)
+
+Les chargeurs de `grist/composants/` remplacent `Templates` et `Templates_2` par trois éléments dans Grist :
+
+| Élément | Rôle |
+|---|---|
+| `Composants` | Un composant par ligne : `Widget_parent`, `Fichier`, `Acces`, `Version_forcee` ; adresse et empreinte en formules |
+| `Versions_composants` | Une version par ligne : coller dans `Empreintes` le bloc affiché par `npm run release` |
+| `Parametres.Version_active` | La version utilisée par tous les composants |
+
+Pour réafficher le bloc d'une version publiée : `npm run empreintes -- 1.2.0`. Ces chargeurs n'exécutent plus de code
+stocké dans Grist : le retour arrière consiste à choisir une version précédente. Ne modifier que
+`grist/composants/modele.html`, puis lancer `npm run chargeurs`.
+
 ## Publier une version
 
 1. Modifier `src/`, pousser sur `main`, tester avec l'URL `dev`.

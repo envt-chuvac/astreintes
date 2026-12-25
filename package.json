@@ -8,6 +8,7 @@
     "build": "node scripts/build.mjs dev",
     "release": "node scripts/build.mjs release",
     "publipostage": "node scripts/publipostage.mjs",
+    "empreintes": "node scripts/empreintes.mjs",
     "chargeurs": "node scripts/chargeurs.mjs",
     "test": "node --test tests/*.test.mjs"
   },

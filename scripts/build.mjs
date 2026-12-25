@@ -1,8 +1,8 @@
 // node scripts/build.mjs dev      -> site/dev/        (reconstruit à chaque publication)
 // node scripts/build.mjs release  -> site/vX.Y.Z/     (figé, à commiter)
 import { build } from 'esbuild';
-import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { afficherEmpreintes } from './empreintes.mjs';
 
 const mode = process.argv[2] ?? 'dev';
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
@@ -36,10 +36,4 @@ await build({
 });
 console.log(`Modules générés dans ${dossier}/`);
 
-if (mode === 'release') {
-  console.log('\nÀ reporter dans component_integrity (Templates, ou Templates_2 pour paiement et edition) :');
-  for (const fichier of readdirSync(dossier)) {
-    const empreinte = createHash('sha384').update(readFileSync(`${dossier}/${fichier}`)).digest('base64');
-    console.log(`${fichier}  sha384-${empreinte}`);
-  }
-}
+if (mode === 'release') afficherEmpreintes(version);

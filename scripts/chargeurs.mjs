@@ -13,3 +13,13 @@ remplacer("presets: ['react'],\n                        plugins: ['proposal-clas
 remplacer('Templates.component_', 'Templates_2.component_', 2);
 writeFileSync('grist/chargeur-paiement-astreintes.html', html);
 console.log('grist/chargeur-paiement-astreintes.html généré');
+
+// Chargeurs v4 (table unique Composants) : un seul modèle, un nom de widget différent.
+const modele = readFileSync('grist/composants/modele.html', 'utf8');
+for (const [fichier, widget, titre] of [
+  ['chargeur-gestion-astreintes', 'Gestion astreintes', 'Gestion des astreintes'],
+  ['chargeur-paiement-astreintes', 'Paiement astreintes', 'Paiement des astreintes'],
+]) {
+  writeFileSync(`grist/composants/${fichier}-v4.html`, modele.replaceAll('__WIDGET__', widget).replaceAll('__TITRE__', titre));
+  console.log(`grist/composants/${fichier}-v4.html généré`);
+}
