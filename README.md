@@ -75,7 +75,7 @@ Les chargeurs de `grist/composants/` remplacent `Templates` et `Templates_2` par
 | Élément | Rôle |
 |---|---|
 | `Composants` | Un composant par ligne : `Widget_parent`, `Fichier`, `Acces`, `Version_forcee` ; adresse et empreinte en formules |
-| `Versions_composants` | Une version par ligne : coller dans `Empreintes` le bloc affiché par `npm run release` |
+| `Composants_Versions` | Une version par ligne : coller dans `Empreintes` le bloc affiché par `npm run release` |
 | `Parametres.Version_active` | La version utilisée par tous les composants |
 
 Pour réafficher le bloc d'une version publiée : `npm run empreintes -- 1.2.0`. Ces chargeurs n'exécutent plus de code

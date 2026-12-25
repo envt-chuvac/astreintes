@@ -1,4 +1,4 @@
-// node scripts/empreintes.mjs 1.2.0  -> bloc à coller dans Versions_composants.Empreintes
+// node scripts/empreintes.mjs 1.2.0  -> bloc à coller dans Composants_Versions.Empreintes
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -9,7 +9,7 @@ export function afficherEmpreintes(version) {
   for (const fichier of readdirSync(dossier).filter((f) => f.endsWith('.js')).sort()) {
     bloc[fichier.replace(/\.js$/, '')] = `sha384-${createHash('sha384').update(readFileSync(`${dossier}/${fichier}`)).digest('base64')}`;
   }
-  console.log('À coller dans une nouvelle ligne de Versions_composants, colonne Empreintes :\n');
+  console.log('À coller dans une nouvelle ligne de Composants_Versions, colonne Empreintes :\n');
   console.log(JSON.stringify(bloc, null, 1));
 }
 

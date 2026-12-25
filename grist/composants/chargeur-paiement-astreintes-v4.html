@@ -403,7 +403,7 @@
         async function telecharger({ component_url: adresse, component_integrity: empreinte }) {
             // Une formule en erreur ou sans version active ne rend pas de texte
             if (typeof adresse !== 'string' || !adresse) {
-                throw erreurModule('aucune version active pour ce composant', 'voir Parametres.Version_active et Versions_composants');
+                throw erreurModule('aucune version active pour ce composant', 'voir Parametres.Version_active et Composants_Versions');
             }
             const url = URL.canParse(adresse) ? new URL(adresse).href : '';   // normalise aussi les « .. »
             if (!url.startsWith(BASE_MODULES)) throw erreurModule('adresse du module non autorisée', adresse);
