@@ -33,7 +33,7 @@ Seules les URL commençant par `https://envt-chuvac.github.io/astreintes/` sont 
 | Environnement | URL (`planning`, `suivi`, `consultation`, `paiement` ou `edition`) |
 |---|---|
 | Test (dernier état de `main`) | `https://envt-chuvac.github.io/astreintes/dev/planning.js` |
-| Version figée | `https://envt-chuvac.github.io/astreintes/v1.2.0/planning.js` |
+| Version figée | `https://envt-chuvac.github.io/astreintes/v1.2.1/planning.js` |
 
 `v1.0.0` ne contient que `consultation.js`.
 
@@ -78,7 +78,7 @@ Les chargeurs de `grist/composants/` remplacent `Templates` et `Templates_2` par
 | `Composants_Versions` | Une version par ligne : coller dans `Empreintes` le bloc affiché par `npm run release` |
 | `Parametres.Version_active` | La version utilisée par tous les composants |
 
-Pour réafficher le bloc d'une version publiée : `npm run empreintes -- 1.2.0`. Ces chargeurs n'exécutent plus de code
+Pour réafficher le bloc d'une version publiée : `npm run empreintes -- 1.2.1`. Ces chargeurs n'exécutent plus de code
 stocké dans Grist : le retour arrière consiste à choisir une version précédente. Ne modifier que
 `grist/composants/modele.html`, puis lancer `npm run chargeurs`.
 

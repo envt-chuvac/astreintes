@@ -81,3 +81,51 @@ test('moteur PDF : le fichier publié correspond à l\'empreinte inscrite dans l
   assert.equal(`sha384-${createHash('sha384').update(code).digest('base64')}`, integrity);
   assert.ok(code.includes(commit));
 });
+
+// Droits d'affichage selon ce que les règles d'accès laissent voir de la table Utilisateurs.
+const ligne = (id, Responsable, Gestionnaire, ServiceClinique) => ({ id, Email: `u${id}@exemple.test`, Responsable, Gestionnaire, ServiceClinique });
+const gest = ligne(1, false, true, '');
+const clin = ligne(2, false, false, 'Service A');
+const resp = ligne(3, true, false, 'Service A');
+const profils = [
+  ['propriétaire ou gestionnaire, première ligne sans service', [gest, clin, resp], { edite: true, services: ['Service A', 'Service B'], suivi: true, paie: true }],
+  ['propriétaire ou gestionnaire, première ligne clinicien', [clin, gest, resp], { edite: true, services: ['Service A', 'Service B'], suivi: true, paie: true }],
+  ['responsable', [resp], { edite: true, services: ['Service A'], suivi: true, paie: false }],
+  ['clinicien', [clin], { edite: false, services: ['Service A'], suivi: true, paie: false }],
+  ['clinicien en double', [clin, { ...clin, id: 9 }], { edite: false, services: ['Service A'], suivi: true, paie: false }],
+  ['sans ligne', [], { edite: false, services: [], suivi: false, paie: false }],
+];
+for (const [nom, Utilisateurs, attendu] of profils) {
+  test(`droits : ${nom}`, async () => {
+    const donnees = {
+      ...tables, Utilisateurs,
+      ServicesCliniques: [...tables.ServicesCliniques, { id: 2, NomService: 'Service B', Samedi: 'Fermé' }],
+      TypesAstreintes: [...tables.TypesAstreintes, { id: 2, TypeAstreinte: 'Imagerie', ServiceClinique: 2, Cliniciens: ['L', 1] }],
+    };
+    const conteneur = document.getElementById('c');
+    const voir = async (module, controle, vue) => {
+      const { mount } = await import(`../site/dev/${module}.js`);
+      const demonter = mount(conteneur, { gristAPI: { getData: async (t) => donnees[t] } });
+      await attendre(100);
+      if (vue) {
+        [...conteneur.querySelectorAll('button')].find((b) => b.textContent === vue).click();
+        await attendre(30);
+      }
+      controle();
+      demonter();
+      await attendre(20);
+    };
+    const options = () => [...conteneur.querySelectorAll('select option')].map((o) => o.textContent).filter((t) => /^Service /.test(t));
+    await voir('planning', () => {
+      assert.equal(/✏️ Gérer/.test(conteneur.textContent), attendu.edite);
+      assert.deepEqual(options(), attendu.services);
+    }, 'semaine');
+    await voir('suivi', () => {
+      assert.equal(/🌙 Chirurgie/.test(conteneur.textContent), attendu.suivi);
+      assert.deepEqual(options(), attendu.services);
+    });
+    for (const module of ['paiement', 'edition']) {
+      await voir(module, () => assert.equal(!/gestionnaires?/i.test(conteneur.textContent.match(/(accès|réservé|seuls)[^.]*/i)?.[0] ?? ''), attendu.paie, module));
+    }
+  });
+}

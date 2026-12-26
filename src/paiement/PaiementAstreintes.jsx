@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { utilisateurCourant } from '../commun/utilisateur.js';
 
 export const PaiementAstreintes = ({ gristAPI }) => {
   const [astreintes, setAstreintes] = useState([]);
@@ -28,7 +29,8 @@ export const PaiementAstreintes = ({ gristAPI }) => {
       ]);
       setAstreintes(Array.isArray(astreintesData) ? astreintesData : []);
       setGestionnaires(Array.isArray(gestionnairesData) ? gestionnairesData : []);
-      setUtilisateurs(Array.isArray(utilisateursData) ? utilisateursData : []);
+      const util = utilisateurCourant(utilisateursData);
+      setUtilisateurs(util);
     } catch (error) {
       console.error('Erreur chargement données:', error);
       setAstreintes([]); setGestionnaires([]); setUtilisateurs([]);

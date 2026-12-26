@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { utilisateurCourant } from '../commun/utilisateur.js';
 
 export const PlanningAstreintes = ({ gristAPI }) => {
   const [astreintes, setAstreintes] = useState([]);
@@ -38,7 +39,7 @@ export const PlanningAstreintes = ({ gristAPI }) => {
       const astr = Array.isArray(astreintesData) ? astreintesData : [];
       const svcs = Array.isArray(servicesData) ? servicesData : [];
       const pers = Array.isArray(personnelsData) ? personnelsData : [];
-      const util = Array.isArray(utilisateursData) ? utilisateursData : [];
+      const util = utilisateurCourant(utilisateursData);
       const js   = Array.isArray(joursSemaineData) ? joursSemaineData : [];
       const jf   = Array.isArray(joursFeriesData) ? joursFeriesData : [];
       const sc   = Array.isArray(servicesCliniquesData) ? servicesCliniquesData : [];

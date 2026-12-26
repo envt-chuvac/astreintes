@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { utilisateurCourant } from '../commun/utilisateur.js';
 import { telechargerPdf } from '../publipostage/client.js';
 
 export const EditionPaiement = ({ gristAPI }) => {
@@ -28,7 +29,8 @@ export const EditionPaiement = ({ gristAPI }) => {
         gristAPI.getData('Utilisateurs')
       ]);
       setEtats(Array.isArray(etatsData) ? etatsData : []);
-      setUtilisateurs(Array.isArray(utilisateursData) ? utilisateursData : []);
+      const util = utilisateurCourant(utilisateursData);
+      setUtilisateurs(util);
     } catch (error) {
       console.error('Erreur chargement données:', error);
       setEtats([]); setUtilisateurs([]);

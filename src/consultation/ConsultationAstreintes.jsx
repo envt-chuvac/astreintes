@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { utilisateurCourant } from '../commun/utilisateur.js';
 
 export const ConsultationAstreintes = ({ gristAPI }) => {
   const [astreintes, setAstreintes] = useState([]);
@@ -26,11 +27,12 @@ export const ConsultationAstreintes = ({ gristAPI }) => {
       setAstreintes(Array.isArray(astreintesData) ? astreintesData : []);
       setServices(Array.isArray(servicesData) ? servicesData : []);
       setPersonnels(Array.isArray(personnelsData) ? personnelsData : []);
-      setUtilisateurs(Array.isArray(utilisateursData) ? utilisateursData : []);
+      const util = utilisateurCourant(utilisateursData);
+      setUtilisateurs(util);
       setServicesCliniques(Array.isArray(scData) ? scData : []);
 
-      if (Array.isArray(utilisateursData) && utilisateursData.length > 0) {
-        const scVal = utilisateursData[0].ServiceClinique;
+      if (util.length > 0) {
+        const scVal = util[0].ServiceClinique;
         let scNoms = [];
         if (Array.isArray(scVal) && scVal[0] === 'L') scNoms = scVal.slice(1).filter(Boolean);
         else if (typeof scVal === 'string' && scVal.trim()) scNoms = [scVal.trim()];
